@@ -11,12 +11,11 @@ You can use it in two ways:
 | Can edit your code | No | Yes, in Build mode |
 | Needs | A Claude.ai account | Claude Code |
 
-![Screenshot of the chat interface](docs/screenshot.png)
+<img width="1913" height="969" alt="{FC29F0E2-61A7-493D-8E2D-D1CADD2C8986}" src="https://github.com/user-attachments/assets/89a3944f-4ada-4c43-8f8e-bb602aa85cda" />
+
 
 ## Option 1: Web chat
-
-**[Open the UI/UX Design Critic →](PUBLIC-ARTIFACT-LINK)**
-
+**[Open the UI/UX Design Critic →](https://claude.ai/artifact/TGturn1dgnDyqeCKbdXiN1)**
 1. Sign in with your own Claude.ai account.
 2. When asked, allow the page to use Claude. Messages count against your own Claude usage.
 3. Pick a product type, a stack and a mode (Review or Build).
