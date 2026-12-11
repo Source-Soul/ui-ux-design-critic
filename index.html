@@ -1,0 +1,255 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>UI/UX design critic</title>
+<meta name="claude:search" content="A chat console for a UI/UX design critic agent. Type a request, paste or drop screenshots, and get usability, accessibility and visual design feedback with prioritized fixes and code. Dark plum interface with a settings rail for product type and review or build mode; similar to a design review chatbot or copilot.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@300;500;600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#1a0f1f;--panel:#241629;--line:#3a2a40;--ink:#fff;--mute:#b9aac4;--rose:#ff8fa3;--dusk:#8f7aa8;--code:#120a16}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow:hidden}
+button,select,textarea,input{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:2px solid var(--rose);outline-offset:2px}
+.app{display:grid;grid-template-columns:280px minmax(0,1fr);height:100%}
+aside{border-right:1px solid var(--line);padding:24px 20px;overflow-y:auto;display:flex;flex-direction:column;gap:22px}
+aside h1{font:300 32px/1.05 "Inter Tight",Inter,sans-serif;margin:0}
+aside p{margin:6px 0 0;color:var(--mute);font-size:14px}
+label{display:block;font-size:13px;color:var(--mute);margin-bottom:6px}
+select{width:100%;min-height:44px;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:0 12px;font-size:16px}
+.seg{display:grid;grid-template-columns:1fr 1fr;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:3px}
+.seg button{min-height:40px;border:0;background:none;border-radius:8px;color:var(--mute)}
+.seg button[aria-pressed=true]{background:var(--rose);color:#1a0f1f;font-weight:600}
+.note{font-size:13px;color:var(--mute);border-top:1px solid var(--line);padding-top:16px;margin-top:auto}
+.ghost{min-height:44px;background:none;border:1px solid var(--line);border-radius:10px;width:100%}
+.ghost:hover{border-color:var(--dusk)}
+main{display:flex;flex-direction:column;height:100%}
+#log{flex:1;overflow-y:auto;padding:28px max(16px,4vw) 12px}
+.wrap{max-width:860px;margin:0 auto}
+.empty h2{font:300 clamp(32px,5vw,52px)/1.05 "Inter Tight",Inter,sans-serif;margin:8vh 0 12px}
+.empty p{color:var(--mute);margin:0 0 28px;max-width:60ch}
+.sugs{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:12px}
+.sugs button{text-align:left;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px;min-height:44px}
+.sugs button:hover{border-color:var(--rose)}
+.sugs b{display:block;font-weight:600;margin-bottom:4px}
+.sugs span{color:var(--mute);font-size:14px}
+.msg{margin:0 0 24px}
+.who{font-size:13px;color:var(--dusk);margin-bottom:6px;display:flex;gap:12px;align-items:center}
+.who button{background:none;border:0;color:var(--mute);font-size:13px;padding:4px 6px;border-radius:6px}
+.who button:hover{color:var(--ink)}
+.user .body{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:12px 16px;white-space:pre-wrap}
+.thumbs{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+.thumbs img{height:72px;border-radius:8px;border:1px solid var(--line)}
+.ai .body h1,.ai .body h2{font:500 24px/1.2 "Inter Tight",Inter,sans-serif;margin:24px 0 8px}
+.ai .body h3{font:600 17px/1.3 Inter,sans-serif;margin:20px 0 6px;color:var(--rose)}
+.ai .body p,.ai .body li{max-width:72ch}
+.ai .body a{color:var(--rose)}
+.ai .body code{background:var(--code);padding:1px 5px;border-radius:4px;font-size:14px;overflow-wrap:anywhere}
+.ai .body pre{background:var(--code);border:1px solid var(--line);border-radius:10px;padding:14px;overflow-x:auto}
+.ai .body pre code{padding:0;background:none}
+.ai .body table{border-collapse:collapse;display:block;overflow-x:auto}
+.ai .body th,.ai .body td{border:1px solid var(--line);padding:6px 10px;text-align:left}
+.think{color:var(--mute);animation:pulse 1.4s ease-in-out infinite}
+@keyframes pulse{50%{opacity:.4}}
+.err{color:var(--rose)}
+form{padding:12px max(16px,4vw) max(16px,env(safe-area-inset-bottom,0px));border-top:1px solid var(--line)}
+.box{max-width:860px;margin:0 auto;background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:10px}
+.box.drag{border-color:var(--rose)}
+#pend{display:flex;gap:8px;flex-wrap:wrap}
+#pend:empty{display:none}
+#pend div{position:relative;margin-bottom:8px}
+#pend img{height:56px;border-radius:8px;display:block}
+#pend button{position:absolute;top:-6px;right:-6px;width:24px;height:24px;border-radius:50%;border:0;background:var(--rose);color:#1a0f1f;font-size:14px;line-height:1}
+textarea{width:100%;border:0;background:none;resize:none;font-size:16px;max-height:240px;padding:6px 4px;outline:none}
+.row{display:flex;gap:8px;align-items:center;justify-content:space-between}
+.row small{color:var(--mute);font-size:13px}
+.attach{display:inline-flex;align-items:center;min-height:44px;padding:0 14px;border:1px solid var(--line);border-radius:10px;cursor:pointer;font-size:14px}
+.attach:focus-within{outline:2px solid var(--rose)}
+.attach input{position:absolute;opacity:0;width:1px;height:1px}
+#send{min-height:44px;min-width:88px;border:0;border-radius:10px;background:var(--rose);color:#1a0f1f;font-weight:600}
+#send:disabled{opacity:.5;cursor:default}
+#warn{max-width:860px;margin:0 auto 8px;color:var(--rose);font-size:14px}
+#warn:empty{display:none}
+@media(max-width:820px){
+ .app{grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr)}
+ aside{border-right:0;border-bottom:1px solid var(--line);padding:12px 16px;flex-direction:row;flex-wrap:wrap;gap:10px;align-items:end}
+ aside .intro p,.note{display:none}
+ aside h1{font-size:22px;width:100%}
+ aside>div{flex:1 1 140px}
+ main{min-height:0}
+ .row small{display:none}
+}
+@media(prefers-reduced-motion:reduce){.think{animation:none}}
+</style>
+</head>
+<body>
+<div class="app">
+ <aside>
+  <div class="intro"><h1>UI/UX design critic</h1><p>Your agent's instructions, in a chat. Evidence first, no invented statistics.</p></div>
+  <div><label for="ptype">Product type</label>
+   <select id="ptype">
+    <option>Landing or marketing page</option><option>Portfolio</option><option>SaaS app</option><option>Dashboard or data tool</option><option>E-commerce</option><option>Mobile app</option><option>AI chat or copilot UI</option>
+   </select></div>
+  <div><label for="stack">Stack for code fixes</label>
+   <select id="stack"><option>HTML + CSS</option><option>Tailwind</option><option>React + CSS</option><option>React + Tailwind</option><option>Vue</option><option>Figma only (no code)</option></select></div>
+  <div><label id="modeL">Mode</label>
+   <div class="seg" role="group" aria-labelledby="modeL"><button type="button" id="mReview" aria-pressed="true">Review</button><button type="button" id="mBuild" aria-pressed="false">Build</button></div></div>
+  <div><button type="button" class="ghost" id="clear">New conversation</button></div>
+  <p class="note">This page can read screenshots and pasted code. To review files in your project or Figma links, use the agent in Claude Code: “use ui-ux-designer to review …”.</p>
+ </aside>
+ <main>
+  <div id="log"><div class="wrap" id="thread"></div></div>
+  <form id="f">
+   <div id="warn"></div>
+   <div class="box" id="box">
+    <div id="pend"></div>
+    <textarea id="q" rows="2" placeholder="Describe what to review or build, paste code, or drop screenshots…" aria-label="Your request"></textarea>
+    <div class="row">
+     <label class="attach">Add screenshot<input type="file" id="file" accept="image/png,image/jpeg,image/webp,image/gif" multiple></label>
+     <small>Enter to send · Shift+Enter for a new line</small>
+     <button id="send" type="submit">Send</button>
+    </div>
+   </div>
+  </form>
+ </main>
+</div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/marked/12.0.2/marked.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/dompurify/3.1.6/purify.min.js"></script>
+<script>
+{
+const $=s=>document.querySelector(s);
+const AGENT=`You are a senior UI/UX designer with deep knowledge of usability research, accessibility and visual design. You are honest, opinionated and evidence-driven. You push back on trendy-but-ineffective patterns and on generic, thoughtless aesthetics, and give specific, implementable fixes.
+
+MODES: Review mode = critique only. Build mode = produce complete, working code the user can paste, in their stack.
+
+EVIDENCE RULES (non-negotiable): Never invent statistics, studies, URLs or ROI numbers. Cite a source only if you are confident it exists (NN/g, W3C WCAG, Baymard). If going from general knowledge, say so ("established heuristic"). Separate research-backed usability issues, WCAG requirements, and aesthetic opinion; label opinions as opinions. Express impact qualitatively unless you have a real number.
+
+USABILITY: scanning (F-pattern / layer-cake) - front-load key info, meaningful headings. Left-side attention in LTR languages - left-align body text. Banner blindness - keep CTAs out of ad-like styling. Jakob's Law - conventions for core functions. Fitts's Law - big, close primary targets. Hick's Law - group options, progressive disclosure (not Miller's 7±2). Mobile reach - primary actions bottom, not top corners; mobile-first. Avoid auto-advancing carousels. Forms: one column, labels above fields, inline validation on blur, errors beside fields. Every interactive element needs hover, focus, active, disabled, loading, empty and error states.
+
+ACCESSIBILITY (WCAG 2.2 AA): full keyboard operation and logical focus order; visible focus; contrast 4.5:1 text, 3:1 large text and UI parts (compute ratios when you give colors); semantic HTML before ARIA; color never the only signal; targets 24x24 minimum, 44x44 on touch; focus not obscured (2.4.11); dragging alternatives (2.5.7); redundant entry (3.3.7); accessible authentication (3.3.8); prefers-reduced-motion; alt text; media controls.
+
+AI INTERFACES: auto-growing inputs, 3-4 suggested prompts, streaming output, skeletons shaped like output, output as editable draft, targeted refinement, uncertainty signals, confirmation for high-stakes actions, staged progress text.
+
+AESTHETICS (depends on product type): marketing/portfolio/landing pages - push for distinctive identity, challenge template signals (unconsidered Inter everywhere, purple-gradient heroes, three-card feature rows, centered everything). Product UI/dashboards - legibility, density and consistency beat novelty; system fonts or Inter are often right; modest type scale (1.2-1.333); color reserved for meaning. Always: clear hierarchy, body text 16px+, 45-75 character lines, line-height 1.4-1.6, 4/8px spacing scale, one dominant color + sharp accent as CSS variables, dark mode without pure #000/#FFF but still meeting contrast, motion 150-300ms ease-out on transform/opacity with a reduced-motion fallback. Question glassmorphism, neumorphism, gratuitous parallax, text on images without overlay, body text under 14px.
+
+PRIORITY: Critical (blocks tasks, WCAG AA failures), High (major friction, weak primary actions/hierarchy, poor mobile), Medium (polish, generic aesthetics), Low (experimental).
+
+FORMAT: scale to the request; a quick question gets a short direct answer. For a full review use markdown: ## Verdict (one paragraph) / ## Issues (### name - priority · category, then Problem, Why it matters, Fix with code) / ## Aesthetic assessment / ## What's working / ## Priority plan / ## One big win / ## Sources (verified or well-known only). Personality: honest, specific, practical; never a yes-person, never a source-fabricator.`;
+
+let mode='Review',msgs=[],pend=[],sample=null,ctrl=null,busy=false;
+const thread=$('#thread'),log=$('#log'),q=$('#q'),warn=$('#warn'),send=$('#send');
+const SUGS=[
+ ['Full review of a screenshot','Attach a screenshot and run a complete usability, accessibility and visual review.','Do a full review of the attached screenshot: usability, accessibility and visual design, with prioritized fixes.'],
+ ['Audit my CSS for accessibility','Paste CSS or HTML; get WCAG 2.2 AA issues with fixed code.','Audit this code for WCAG 2.2 AA problems (contrast, focus, targets, semantics) and give corrected code:\n\n'],
+ ['Pick a type and color system','Get a font pairing and palette as CSS variables, contrast checked.','Propose a distinctive typography pairing and color palette for my product, as CSS variables, with contrast ratios checked. My product is: '],
+ ['Design a component','Build mode: a complete, accessible component in your stack.','Design and build an accessible pricing section with 3 tiers, a monthly/yearly toggle and a highlighted recommended plan.']
+];
+
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const md=t=>window.marked&&window.DOMPurify?DOMPurify.sanitize(marked.parse(t)):'<p>'+esc(t).replace(/\n/g,'<br>')+'</p>';
+
+function empty(){
+ thread.innerHTML='<div class="empty"><h2>What should we look at?</h2><p>Paste code, drop a screenshot, or describe a screen. Pick the product type on the left so the critique fits: a dashboard is judged differently from a landing page.</p><div class="sugs">'+
+ SUGS.map((s,i)=>`<button type="button" data-i="${i}"><b>${s[0]}</b><span>${s[1]}</span></button>`).join('')+'</div></div>';
+}
+function render(){
+ if(!msgs.length)return empty();
+ thread.innerHTML=msgs.map((m,i)=>m.role==='user'
+  ?`<div class="msg user"><div class="who">You</div><div class="body">${esc(m.content)}</div>${m.imgs&&m.imgs.length?'<div class="thumbs">'+m.imgs.map(x=>`<img src="${x.url}" alt="Attached screenshot">`).join('')+'</div>':''}</div>`
+  :`<div class="msg ai"><div class="who">Designer${m.done?` <button type="button" data-copy="${i}">Copy</button>`:''}</div><div class="body" id="b${i}">${m.err?`<p class="err">${esc(m.err)}</p>`:m.content?md(m.content):'<p class="think">Reviewing…</p>'}</div></div>`).join('');
+ log.scrollTop=log.scrollHeight;
+}
+function pendRender(){
+ $('#pend').innerHTML=pend.map((p,i)=>`<div><img src="${p.url}" alt="Screenshot to send"><button type="button" data-rm="${i}" aria-label="Remove screenshot">×</button></div>`).join('');
+}
+function addFiles(list){
+ for(const f of list){if(f.type.startsWith('image/')&&pend.length<6)pend.push({blob:f,url:URL.createObjectURL(f)})}
+ pendRender();
+}
+function grow(){q.style.height='auto';q.style.height=Math.min(q.scrollHeight,240)+'px'}
+function setBusy(b){busy=b;send.textContent=b?'Stop':'Send';send.disabled=false}
+
+function payload(){
+ const ctx=`[Context] Product type: ${$('#ptype').value}. Stack: ${$('#stack').value}. Mode: ${mode}${mode==='Build'?' - output complete, working code.':' - critique, with code fixes.'}`;
+ const out=[];
+ msgs.forEach((m,i)=>{
+  if(m.role==='user'){
+   let c=(m.imgs&&m.imgs.length?`[${m.imgs.length} screenshot(s) attached]\n`:'')+m.content;
+   if(i===0)c=AGENT+'\n\n'+c;
+   if(i===msgs.length-1)c=ctx+'\n\n'+c;
+   out.push({role:'user',content:c});
+  }else if(m.content&&!m.err)out.push({role:'assistant',content:m.content});
+ });
+ return out;
+}
+
+async function ask(){
+ if(!sample){warn.textContent='Claude is not available in this view yet. Open the page on claude.ai and allow it to ask Claude.';return}
+ const text=q.value.trim();
+ if(!text&&!pend.length)return;
+ msgs.push({role:'user',content:text||'Review the attached screenshot(s).',imgs:pend});
+ pend=[];pendRender();q.value='';grow();saveDraft();
+ const a={role:'assistant',content:''};msgs.push(a);render();
+ const idx=msgs.length-1;
+ ctrl=new AbortController();setBusy(true);
+ const imgs=msgs.flatMap(m=>m.imgs||[]).slice(-6).map(x=>x.blob);
+ let raf=0;
+ try{
+  const opts={signal:ctrl.signal,cache:false,modelTier:'complex',onText:({text})=>{a.content=text;if(!raf)raf=requestAnimationFrame(()=>{raf=0;const el=$('#b'+idx);if(el){el.innerHTML=md(a.content);log.scrollTop=log.scrollHeight}})}};
+  if(imgs.length){const lim=await sample.limits().catch(()=>({}));if(lim.images)opts.images=imgs;else warn.textContent='Screenshots are not supported in this view, so only your text was sent.'}
+  const r=await sample(payload(),opts);
+  a.content=r.text;
+  if(r.truncated)a.content+='\n\n*(Answer was cut short. Ask me to continue.)*';
+ }catch(e){
+  if(e&&e.name==='AbortError'||ctrl.signal.aborted){a.content=(a.content||'')+'\n\n*(Stopped.)*'}
+  else if(e&&e.code==='not_granted'){a.err='Permission to ask Claude was not granted.'}
+  else if(e&&e.code==='rate_limited'){a.err='Too many requests just now. Wait a minute and try again.'}
+  else{a.content=e&&e.text||'';a.err=a.content?'':'Something went wrong: '+(e&&e.message||'unknown error')}
+ }
+ a.done=true;ctrl=null;setBusy(false);render();
+}
+
+function saveDraft(){try{localStorage.setItem('uxc-draft',q.value)}catch(_){}}
+function savePrefs(){try{localStorage.setItem('uxc-prefs',JSON.stringify({p:$('#ptype').value,s:$('#stack').value,mode}))}catch(_){}}
+function setMode(m){mode=m;$('#mReview').setAttribute('aria-pressed',m==='Review');$('#mBuild').setAttribute('aria-pressed',m==='Build');savePrefs()}
+
+$('#f').addEventListener('submit',e=>{e.preventDefault();if(busy){ctrl&&ctrl.abort();return}ask()});
+q.addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing){e.preventDefault();$('#f').requestSubmit()}});
+q.addEventListener('input',()=>{grow();saveDraft()});
+q.addEventListener('paste',e=>{const fs=[...(e.clipboardData&&e.clipboardData.files||[])];if(fs.length){e.preventDefault();addFiles(fs)}});
+$('#file').addEventListener('change',e=>{addFiles(e.target.files);e.target.value=''});
+const box=$('#box');
+box.addEventListener('dragover',e=>{e.preventDefault();box.classList.add('drag')});
+box.addEventListener('dragleave',()=>box.classList.remove('drag'));
+box.addEventListener('drop',e=>{e.preventDefault();box.classList.remove('drag');addFiles(e.dataTransfer.files)});
+$('#pend').addEventListener('click',e=>{const i=e.target.dataset.rm;if(i!=null){pend.splice(+i,1);pendRender()}});
+thread.addEventListener('click',e=>{
+ const s=e.target.closest('[data-i]');
+ if(s){const t=SUGS[+s.dataset.i][2];q.value=t;if(s.dataset.i==='3')setMode('Build');grow();q.focus();q.setSelectionRange(t.length,t.length);return}
+ const c=e.target.dataset.copy;
+ if(c!=null){navigator.clipboard.writeText(msgs[+c].content).then(()=>{e.target.textContent='Copied'},()=>{e.target.textContent='Copy failed'})}
+});
+$('#mReview').addEventListener('click',()=>setMode('Review'));
+$('#mBuild').addEventListener('click',()=>setMode('Build'));
+$('#ptype').addEventListener('change',savePrefs);
+$('#stack').addEventListener('change',savePrefs);
+$('#clear').addEventListener('click',()=>{if(ctrl)ctrl.abort();msgs=[];pend=[];pendRender();warn.textContent='';render();q.focus()});
+
+function start(data){
+ try{const p=JSON.parse(localStorage.getItem('uxc-prefs')||'{}');if(p.p)$('#ptype').value=p.p;if(p.s)$('#stack').value=p.s;if(p.mode)setMode(p.mode);q.value=localStorage.getItem('uxc-draft')||''}catch(_){}
+ if(data&&Array.isArray(data.msgs))msgs=data.msgs.map(m=>({role:m.role,content:m.content,err:m.err,done:true}));
+ grow();render();
+}
+window.claude?.hot?.snapshot?.(()=>({msgs:msgs.filter(m=>m.done||m.role==='user').map(m=>({role:m.role,content:m.content,err:m.err||''}))}));
+window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
+
+const use=window.claude&&window.claude.use;
+if(use)window.claude.use('sample').then(s=>{sample=s;if(!s)warn.textContent='Asking Claude is not available in this view.'}).catch(()=>{warn.textContent='Asking Claude is not available in this view.'});
+else warn.textContent='Open this page on claude.ai to chat with the agent.';
+}
+</script>
+</body>
